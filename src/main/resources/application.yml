@@ -1,0 +1,53 @@
+spring:
+  application:
+    name: cart-event-consumer
+  kafka:
+    # EXTERNAL listeners of the docker-compose cluster
+    bootstrap-servers: localhost:29092,localhost:29093,localhost:29094
+
+server:
+  port: 8086
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+app:
+  kafka:
+    schema-registry-url: http://localhost:8081
+
+  # Same topics the producer project writes to; <topic>.DLT is derived (created by topics-init)
+  topics:
+    realtime-json: cart-events-realtime-json
+    realtime-string: cart-events-realtime-string
+    batch-json: cart-events-batch-json
+    batch-string: cart-events-batch-string
+    micro-batch-json: cart-events-microbatch-json
+    micro-batch-string: cart-events-microbatch-string
+
+  consumers:
+    # one consumer group per (pattern, serde): <group-prefix>-<pattern>-<serde>
+    group-prefix: cart-consumer
+    auto-offset-reset: earliest
+    # Retry a failing record in place, then publish it to <topic>.DLT. Poison pills (undeserializable or
+    # schema-invalid records) skip the retries and go straight to the DLT.
+    retry:
+      max-attempts: 3
+      backoff: 200ms
+    # (a) real-time: record listener, one record per call, offset committed after every record
+    real-time:
+      concurrency: 3
+      max-poll-records: 50
+    # (b) batch: batch listener, whole poll handed over as a list, offsets committed after the list
+    batch:
+      concurrency: 1
+      max-poll-records: 500
+      fetch-min-bytes: 1024      # let the broker accumulate data ...
+      fetch-max-wait: 500ms      # ... but never hold a fetch longer than this
+    # (c) micro-batch: batch listener that sleeps `window` between polls, so each call gets one window of records
+    micro-batch:
+      concurrency: 1
+      max-poll-records: 100
+      window: 500ms
