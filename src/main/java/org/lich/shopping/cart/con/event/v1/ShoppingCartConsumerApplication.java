@@ -6,9 +6,9 @@ import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 
 @SpringBootApplication
 @ConfigurationPropertiesScan
-public class CartConsumerApplication {
+public class ShoppingCartConsumerApplication {
 
     public static void main(String[] args) {
-        SpringApplication.run(CartConsumerApplication.class, args);
+        SpringApplication.run(ShoppingCartConsumerApplication.class, args);
     }
 }
