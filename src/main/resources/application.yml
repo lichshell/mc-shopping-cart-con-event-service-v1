@@ -1,6 +1,6 @@
 spring:
   application:
-    name: cart-event-consumer
+    name: shopping-cart-event-consumer-service
   kafka:
     # EXTERNAL listeners of the docker-compose cluster
     bootstrap-servers: localhost:29092,localhost:29093,localhost:29094
@@ -51,3 +51,7 @@ app:
       concurrency: 1
       max-poll-records: 100
       window: 500ms
+
+logging:
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} 12 %-5level [%t] %logger{1}.%M - %msg%n"

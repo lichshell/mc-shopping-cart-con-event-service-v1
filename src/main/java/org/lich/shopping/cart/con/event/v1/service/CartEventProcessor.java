@@ -6,6 +6,7 @@ import java.util.List;
 import org.lich.shopping.cart.con.event.v1.consumer.Channel;
 import org.lich.shopping.cart.con.event.v1.model.CartEvent;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
+import org.lich.shopping.cart.con.event.v1.util.ShoppintCartHelper;
 import org.springframework.kafka.listener.BatchListenerFailedException;
 import org.springframework.kafka.support.serializer.SerializationUtils;
 import org.springframework.stereotype.Component;
@@ -35,6 +36,7 @@ public class CartEventProcessor {
      * @throws InvalidCartEventException if the record can never be processed (non-retryable)
      */
     public Outcome processRecord(ConsumerRecord<String, ?> record, Channel channel) {
+        ShoppintCartHelper.printMessageMetaData(record);
         Object value = record.value();
         if (value == null) {
             if (record.headers().lastHeader(SerializationUtils.VALUE_DESERIALIZER_EXCEPTION_HEADER) != null) {
